@@ -1,0 +1,28 @@
+{
+  "info": {
+    "name": "Library Management System API (Week 2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "token", "value": "" },
+    { "key": "genreId", "value": "" },
+    { "key": "bookId", "value": "" }
+  ],
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "item": [
+    { "name": "Register User", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] }, "body": { "mode": "raw", "raw": "{\"email\":\"librarian@library.io\",\"password\":\"Password123!\",\"name\":\"Alice Librarian\",\"role\":\"LIBRARIAN\"}" } } },
+    { "name": "Login User", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }, "body": { "mode": "raw", "raw": "{\"email\":\"librarian@library.io\",\"password\":\"Password123!\"}" } } },
+    { "name": "Get User Profile", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/users/profile", "host": ["{{baseUrl}}"], "path": ["users", "profile"] } } },
+    { "name": "List Genres", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/genres", "host": ["{{baseUrl}}"], "path": ["genres"] } } },
+    { "name": "Create Genre", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": { "raw": "{{baseUrl}}/genres", "host": ["{{baseUrl}}"], "path": ["genres"] }, "body": { "mode": "raw", "raw": "{\"name\":\"Systems Engineering\",\"description\":\"Distributed systems\"}" } } },
+    { "name": "Get Genre by ID", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/genres/{{genreId}}", "host": ["{{baseUrl}}"], "path": ["genres", "{{genreId}}"] } } },
+    { "name": "Update Genre", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": { "raw": "{{baseUrl}}/genres/{{genreId}}", "host": ["{{baseUrl}}"], "path": ["genres", "{{genreId}}"] }, "body": { "mode": "raw", "raw": "{\"description\":\"Updated description\"}" } } },
+    { "name": "Delete Genre", "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/genres/{{genreId}}", "host": ["{{baseUrl}}"], "path": ["genres", "{{genreId}}"] } } },
+    { "name": "List Books (Filter, Search, Paginate)", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/books?genreId={{genreId}}&search=clean&page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["books"], "query": [{ "key": "genreId", "value": "{{genreId}}" }, { "key": "search", "value": "clean" }, { "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] } } },
+    { "name": "Get Book by ID", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/books/{{bookId}}", "host": ["{{baseUrl}}"], "path": ["books", "{{bookId}}"] } } },
+    { "name": "Create Book (Librarian)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": { "raw": "{{baseUrl}}/books", "host": ["{{baseUrl}}"], "path": ["books"] }, "body": { "mode": "raw", "raw": "{\"title\":\"Designing Data-Intensive Applications\",\"author\":\"Martin Kleppmann\",\"isbn\":\"978-1449373320\",\"totalCopies\":5,\"genreId\":\"{{genreId}}\"}" } } },
+    { "name": "Update Book (Librarian)", "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": { "raw": "{{baseUrl}}/books/{{bookId}}", "host": ["{{baseUrl}}"], "path": ["books", "{{bookId}}"] }, "body": { "mode": "raw", "raw": "{\"availableCopies\":4}" } } },
+    { "name": "Delete Book (Librarian)", "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/books/{{bookId}}", "host": ["{{baseUrl}}"], "path": ["books", "{{bookId}}"] } } }
+  ]
+}
