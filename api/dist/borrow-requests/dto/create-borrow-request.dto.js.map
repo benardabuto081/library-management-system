@@ -1,1 +1,0 @@
-{"version":3,"file":"create-borrow-request.dto.js","sourceRoot":"","sources":["../../../src/borrow-requests/dto/create-borrow-request.dto.ts"],"names":[],"mappings":";;;;;;;;;;;;AAAA,qDAA+D;AAE/D,MAAa,sBAAsB;IAEjC,MAAM,CAAS;IAIf,OAAO,CAAU;CAClB;AAPD,wDAOC;AALC;IADC,IAAA,wBAAM,GAAE;;sDACM;AAIf;IAFC,IAAA,4BAAU,GAAE;IACZ,IAAA,0BAAQ,GAAE;;uDACM"}
