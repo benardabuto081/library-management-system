@@ -1,30 +1,35 @@
 import { Route, Routes } from 'react-router-dom';
-import Navbar from './components/Navbar.jsx';
+import AppLayout from './components/layout/AppLayout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import { AuthProvider } from './context/AuthProvider.jsx';
 import { ReadingListProvider } from './context/ReadingListContext.jsx';
-import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
-import BookDetail from './pages/BookDetail.jsx';
-import HomePage from './pages/HomePage.jsx';
-import LoginPage from './pages/LoginPage.jsx';
-import RegisterPage from './pages/RegisterPage.jsx';
-import SpaceBookingPage from './pages/SpaceBookingPage.jsx';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage.jsx';
+import ReadingListPage from './pages/patron/ReadingListPage.jsx';
+import SpaceBookingPage from './pages/patron/SpaceBookingPage.jsx';
+import BookDetailPage from './pages/public/BookDetailPage.jsx';
+import HomePage from './pages/public/HomePage.jsx';
+import LoginPage from './pages/public/LoginPage.jsx';
+import NotFoundPage from './pages/public/NotFoundPage.jsx';
+import RegisterPage from './pages/public/RegisterPage.jsx';
+import { ROLES } from './utils/roles.js';
 
 export default function App() {
   return (
-    <ReadingListProvider>
-      <div className="app-shell">
-        <Navbar />
-        <main className="container">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/books/:id" element={<BookDetail />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/book-space" element={<ProtectedRoute><SpaceBookingPage /></ProtectedRoute>} />
-            <Route path="/admin" element={<ProtectedRoute><AdminDashboardPage /></ProtectedRoute>} />
-          </Routes>
-        </main>
-      </div>
-    </ReadingListProvider>
+    <AuthProvider>
+      <ReadingListProvider>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<HomePage />} />
+            <Route path="books/:id" element={<BookDetailPage />} />
+            <Route path="reading-list" element={<ReadingListPage />} />
+            <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+            <Route path="book-space" element={<ProtectedRoute><SpaceBookingPage /></ProtectedRoute>} />
+            <Route path="admin" element={<ProtectedRoute roles={[ROLES.LIBRARIAN]}><AdminDashboardPage /></ProtectedRoute>} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </ReadingListProvider>
+    </AuthProvider>
   );
 }

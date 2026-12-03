@@ -1,0 +1,1 @@
+export const ROLES = { PATRON: 'PATRON', LIBRARIAN: 'LIBRARIAN' };
