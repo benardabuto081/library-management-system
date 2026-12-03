@@ -1,9 +1,9 @@
-import { createContext, useContext, useEffect, useReducer } from 'react';
+import { useEffect, useReducer } from 'react';
+import { ReadingListContext } from './reading-list-context.js';
 
 const STORAGE_KEY = 'library_reading_list';
-const ReadingListContext = createContext(null);
 
-function readingListReducer(state, action) {
+function reducer(state, action) {
   switch (action.type) {
     case 'ADD_BOOK':
       return state.some((b) => b.id === action.book.id) ? state : [...state, action.book];
@@ -11,13 +11,6 @@ function readingListReducer(state, action) {
       return state.filter((b) => b.id !== action.id);
     case 'CLEAR_LIST':
       return [];
-    case 'MERGE_LIST': {
-      const merged = [...state];
-      for (const b of action.books || []) {
-        if (!merged.some((item) => item.id === b.id)) merged.push(b);
-      }
-      return merged;
-    }
     default:
       return state;
   }
@@ -32,20 +25,17 @@ function loadInitialList() {
   }
 }
 
+// Local-only until the server-side /reading-list endpoints exist (see docs/API_CONTRACT.md).
 export function ReadingListProvider({ children }) {
-  const [items, dispatch] = useReducer(readingListReducer, [], loadInitialList);
+  const [items, dispatch] = useReducer(reducer, [], loadInitialList);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {
+      /* storage unavailable: list stays in memory only */
+    }
   }, [items]);
 
-  return (
-    <ReadingListContext.Provider value={{ items, dispatch }}>
-      {children}
-    </ReadingListContext.Provider>
-  );
-}
-
-export function useReadingList() {
-  return useContext(ReadingListContext);
+  return <ReadingListContext.Provider value={{ items, dispatch }}>{children}</ReadingListContext.Provider>;
 }
