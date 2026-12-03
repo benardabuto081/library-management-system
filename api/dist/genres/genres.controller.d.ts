@@ -6,10 +6,10 @@ export declare class GenresController {
     constructor(genresService: GenresService);
     create(dto: CreateGenreDto): Promise<{
         name: string;
-        description: string | null;
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        description: string | null;
     }>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<({
         _count: {
@@ -17,10 +17,10 @@ export declare class GenresController {
         };
     } & {
         name: string;
-        description: string | null;
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        description: string | null;
     })[]>;
     findOne(id: string): Promise<{
         books: {
@@ -37,23 +37,23 @@ export declare class GenresController {
         }[];
     } & {
         name: string;
-        description: string | null;
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        description: string | null;
     }>;
     update(id: string, dto: UpdateGenreDto): Promise<{
         name: string;
-        description: string | null;
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        description: string | null;
     }>;
     remove(id: string): Promise<{
         name: string;
-        description: string | null;
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        description: string | null;
     }>;
 }

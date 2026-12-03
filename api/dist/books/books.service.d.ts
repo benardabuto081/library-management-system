@@ -7,10 +7,10 @@ export declare class BooksService {
     create(dto: CreateBookDto): import("@prisma/client").Prisma.Prisma__BookClient<{
         genre: {
             name: string;
-            description: string | null;
             id: string;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
         };
     } & {
         id: string;
@@ -33,10 +33,10 @@ export declare class BooksService {
         data: ({
             genre: {
                 name: string;
-                description: string | null;
                 id: string;
                 createdAt: Date;
                 updatedAt: Date;
+                description: string | null;
             };
         } & {
             id: string;
@@ -60,19 +60,19 @@ export declare class BooksService {
     findOne(id: string): Promise<{
         genre: {
             name: string;
-            description: string | null;
             id: string;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
         };
         reviews: {
             id: string;
             createdAt: Date;
             updatedAt: Date;
+            userId: string;
             rating: number;
             comment: string | null;
             bookId: string;
-            userId: string;
         }[];
     } & {
         id: string;
@@ -89,10 +89,10 @@ export declare class BooksService {
     update(id: string, dto: UpdateBookDto): Promise<{
         genre: {
             name: string;
-            description: string | null;
             id: string;
             createdAt: Date;
             updatedAt: Date;
+            description: string | null;
         };
     } & {
         id: string;

@@ -6,11 +6,11 @@ export declare class AuthController {
     constructor(authService: AuthService);
     register(dto: RegisterDto): Promise<{
         user: {
+            email: string;
             name: string;
+            role: import("@prisma/client").$Enums.Role;
             id: string;
             createdAt: Date;
-            email: string;
-            role: import("@prisma/client").$Enums.Role;
         };
         access_token: string;
     }>;

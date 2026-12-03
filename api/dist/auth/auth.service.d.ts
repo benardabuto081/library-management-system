@@ -8,11 +8,11 @@ export declare class AuthService {
     constructor(prisma: PrismaService, jwtService: JwtService);
     register(dto: RegisterDto): Promise<{
         user: {
+            email: string;
             name: string;
+            role: import("@prisma/client").$Enums.Role;
             id: string;
             createdAt: Date;
-            email: string;
-            role: import("@prisma/client").$Enums.Role;
         };
         access_token: string;
     }>;
