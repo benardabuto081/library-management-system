@@ -10,7 +10,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Existing** | `POST` | `/auth/register` | Public | Body: `{ name, email, password }` -> `201` `{ access_token, user }` |
 | **Existing** | `POST` | `/auth/login` | Public (5/min) | Body: `{ email, password }` -> `201` `{ access_token, user }` |
-| **Existing** | `GET` | `/users/profile` | JWT (Any) | Header: Bearer -> `200` `{ userId, email, role }` |
+| **Existing** | `GET` | `/users/profile` | JWT (Any) | Header: Bearer -> `200` `{ id, email, role }` |
 
 ## 2. Catalog: Books & Genres (Owner: Bernard / Admin: Faith)
 

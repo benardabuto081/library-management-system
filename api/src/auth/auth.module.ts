@@ -9,7 +9,13 @@ import { RolesGuard } from './roles.guard';
 @Module({
   imports: [
     PassportModule,
-    JwtModule.register({ secret: process.env.JWT_SECRET || 'library-super-secret-jwt-key-2026', signOptions: { expiresIn: '1d' } }),
+    JwtModule.registerAsync({
+      useFactory: () => {
+        const secret = process.env.JWT_SECRET;
+        if (!secret) throw new Error('JWT_SECRET environment variable is required');
+        return { secret, signOptions: { expiresIn: '1d' } };
+      },
+    }),
   ],
   controllers: [AuthController],
   providers: [AuthService, JwtStrategy, RolesGuard],
