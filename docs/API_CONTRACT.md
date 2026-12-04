@@ -56,9 +56,15 @@
 
 | Status | Method | Path | Auth / Role | Request / Response |
 | :--- | :--- | :--- | :--- | :--- |
-| **Planned** | `GET` | `/reading-list` | Authenticated | `200` user's saved books (requires `ReadingListItem` schema approval) |
-| **Planned** | `POST` | `/reading-list` | Authenticated | Body: `{ bookId }` -> `201` (`409` if already saved) |
-| **Planned** | `DELETE` | `/reading-list/:bookId` | Authenticated | `200` removes book from user's list |
+| **Implemented** | `GET` | `/reading-list` | Authenticated | `200` array of `{ id, userId, bookId, createdAt, book: { ...book, genre } }`, newest first |
+| **Implemented** | `GET` | `/reading-list/:bookId` | Authenticated | Param: `bookId` (UUID) -> `200` `{ bookId, saved: true|false }` (`400` bad id, `401`) |
+| **Implemented** | `POST` | `/reading-list` | Authenticated | Body: `{ bookId: UUID }` -> `201` item with `book` and `genre` (`400` invalid, `401`, `404` book missing, `409` already saved) |
+| **Implemented** | `DELETE` | `/reading-list/:bookId` | Authenticated | `200` `{ bookId, removed: true }` (`400` bad id, `401`, `404` not on your list) |
+
+**Notes for the reading list (frontend):**
+- These routes go live only after `ReadingListModule` is registered in `app.module.ts`.
+- Both `PATRON` and `LIBRARIAN` have their own list. The user id comes from the JWT, never from the URL or body.
+- Use `GET /reading-list/:bookId` to show whether a book is already saved.
 | **Planned** | `GET` | `/admin/stats` | `LIBRARIAN` | `200` `{ totalBooks, availableCopies, pendingBorrows, activeBookings, totalFines }` |
 | **Planned** | `PATCH` | `/bookings/:id/cancel` | Owner / Admin | `200` sets `status: CANCELLED` (`403` if not owner/librarian) |
 
