@@ -8,7 +8,7 @@
 
 | Status | Method | Path | Auth / Role | Request / Response |
 | :--- | :--- | :--- | :--- | :--- |
-| **Existing** | `POST` | `/auth/register` | Public | Body: `{ name, email, password, role? }` -> `201` `{ access_token, user }` |
+| **Existing** | `POST` | `/auth/register` | Public | Body: `{ name, email, password }` -> `201` `{ access_token, user }` |
 | **Existing** | `POST` | `/auth/login` | Public (5/min) | Body: `{ email, password }` -> `201` `{ access_token, user }` |
 | **Existing** | `GET` | `/users/profile` | JWT (Any) | Header: Bearer -> `200` `{ userId, email, role }` |
 
@@ -38,7 +38,7 @@
 | Status | Method | Path | Auth / Role | Request / Response |
 | :--- | :--- | :--- | :--- | :--- |
 | **Existing** | `GET` | `/bookings/spaces` | Authenticated | `200` `Space[]` |
-| **Existing** | `POST` | `/bookings` | `PATRON` | Body: `{ spaceId, date, startTime, endTime }` -> `201` (`409` on overlap) |
+| **Existing** | `POST` | `/bookings` | `PATRON` | Body: `{ spaceId, date ("YYYY-MM-DD"), startTime, endTime }` -> `201` (`409` on overlap) |
 | **Existing** | `GET` | `/bookings` | `LIBRARIAN` | `200` all bookings with `space` & `user` |
 | **Planned** | `GET` | `/bookings/me` | `PATRON` | `200` authenticated patron's bookings |
 | **Planned** | `PATCH` | `/bookings/:id/cancel` | Owner / Admin | `200` sets `status: CANCELLED` (`403` if not owner/librarian) |
@@ -66,16 +66,3 @@
 
 | Status | Method | Path | Auth / Role | Request / Response |
 | :--- | :--- | :--- | :--- | :--- |
-| **Planned** | `GET` | `/books/:bookId/reviews` | Public | `200` `{ averageRating, reviewCount, reviews: Review[] }` |
-| **Planned** | `POST` | `/books/:bookId/reviews` | `PATRON` | Body: `{ rating: 1..5, comment? }` -> `201` (`409` duplicate user+book) |
-| **Planned** | `PATCH` | `/reviews/:id` | Owner | Body: `{ rating?, comment? }` -> `200` (`403` if not author) |
-| **Planned** | `DELETE` | `/reviews/:id` | Owner / Admin | `200` (`403` if not author or `LIBRARIAN`) |
-
-## 6. Persistent Reading List & Admin Stats (Owner: Faith)
-
-| Status | Method | Path | Auth / Role | Request / Response |
-| :--- | :--- | :--- | :--- | :--- |
-| **Planned** | `GET` | `/reading-list` | Authenticated | `200` user's saved books (requires `ReadingListItem` schema approval) |
-| **Planned** | `POST` | `/reading-list` | Authenticated | Body: `{ bookId }` -> `201` (`409` if already saved) |
-| **Planned** | `DELETE` | `/reading-list/:bookId` | Authenticated | `200` removes book from user's list |
-| **Planned** | `GET` | `/admin/stats` | `LIBRARIAN` | `200` `{ totalBooks, availableCopies, pendingBorrows, activeBookings, totalFines }` |
