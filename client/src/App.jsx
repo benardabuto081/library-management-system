@@ -3,6 +3,7 @@ import AppLayout from './components/layout/AppLayout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { AuthProvider } from './context/AuthProvider.jsx';
 import { ReadingListProvider } from './context/ReadingListContext.jsx';
+import AdminBooksPage from './pages/admin/AdminBooksPage.jsx';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage.jsx';
 import ReadingListPage from './pages/patron/ReadingListPage.jsx';
 import SpaceBookingPage from './pages/patron/SpaceBookingPage.jsx';
@@ -26,6 +27,7 @@ export default function App() {
             <Route path="register" element={<RegisterPage />} />
             <Route path="book-space" element={<ProtectedRoute><SpaceBookingPage /></ProtectedRoute>} />
             <Route path="admin" element={<ProtectedRoute roles={[ROLES.LIBRARIAN]}><AdminDashboardPage /></ProtectedRoute>} />
+            <Route path="admin/books" element={<ProtectedRoute roles={[ROLES.LIBRARIAN]}><AdminBooksPage /></ProtectedRoute>} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>

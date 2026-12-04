@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AdminNav from '../../components/layout/AdminNav.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateViews.jsx';
 import StatusBadge from '../../components/common/StatusBadge.jsx';
@@ -49,6 +50,7 @@ export default function AdminDashboardPage() {
 
   return (
     <section>
+      <AdminNav />
       <div className="page-header">
         <div>
           <h1>Librarian dashboard</h1>
