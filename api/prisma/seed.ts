@@ -1,4 +1,5 @@
 import { PrismaClient, Role } from '@prisma/client';
+import * as bcrypt from 'bcrypt';
 import { PrismaNeon } from '@prisma/adapter-neon';
 import { neonConfig } from '@neondatabase/serverless';
 import ws from 'ws';
@@ -34,14 +35,14 @@ async function main() {
 
   await prisma.user.upsert({
     where: { email: 'librarian@library.org' },
-    update: {},
-    create: { email: 'librarian@library.org', name: 'Amina Odhiambo', role: Role.LIBRARIAN },
+    update: { password: await bcrypt.hash('Librarian123!', 10) },
+    create: { email: 'librarian@library.org', password: await bcrypt.hash('Librarian123!', 10), name: 'Amina Odhiambo', role: Role.LIBRARIAN },
   });
 
   const patron = await prisma.user.upsert({
     where: { email: 'patron@library.org' },
-    update: {},
-    create: { email: 'patron@library.org', name: 'Bernard Abuto', role: Role.PATRON },
+    update: { password: await bcrypt.hash('Patron123!', 10) },
+    create: { email: 'patron@library.org', password: await bcrypt.hash('Patron123!', 10), name: 'Bernard Abuto', role: Role.PATRON },
   });
 
   const booksData = [
@@ -80,7 +81,8 @@ async function main() {
     });
   }
 
-  console.log('Seed completed: 5 genres, 16 books, 2 users, and 1 review.');
+  for (const sp of [{ name: 'Quiet Study Pod A', capacity: 2 }, { name: 'Quiet Study Pod B', capacity: 2 }, { name: 'Collaborative Room 101', capacity: 6 }, { name: 'Digital Media Lab', capacity: 8 }]) { await prisma.space.upsert({ where: { name: sp.name }, update: {}, create: sp }); }
+  console.log('Seed completed: 5 genres, 16 books, 2 users, 4 spaces, and 1 review.');
 }
 
 main()
