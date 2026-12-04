@@ -22,7 +22,7 @@
 | **Existing** | `PATCH` | `/books/:id` | `LIBRARIAN` | Body: partial book DTO -> `200` |
 | **Existing** | `DELETE` | `/books/:id` | `LIBRARIAN` | Param: `id` -> `200` |
 | **Existing** | `GET` | `/genres` | Public | `200` `Genre[]` |
-| **Requires Mod** | `POST/PATCH/DELETE` | `/genres` | `LIBRARIAN` | Currently unguarded; Faith/Bernard to add `JwtAuthGuard, RolesGuard` |
+| **Implemented** | `POST/PATCH/DELETE` | `/genres` | `LIBRARIAN` | Now guarded with `JwtAuthGuard, RolesGuard` (`401` no token, `403` PATRON). `GET /genres` and `GET /genres/:id` stay public. |
 
 ## 3. Borrow Requests (Owner: Faith)
 
