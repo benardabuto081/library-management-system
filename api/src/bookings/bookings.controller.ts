@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Request, UseGuards } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -25,5 +25,11 @@ export class BookingsController {
   @Roles(Role.LIBRARIAN)
   findAll() {
     return this.service.findAll();
+  }
+
+  @Patch(':id/cancel')
+  @Roles(Role.PATRON, Role.LIBRARIAN)
+  cancel(@Request() req: any, @Param('id', ParseUUIDPipe) id: string) {
+    return this.service.cancel(id, { id: req.user.id, role: req.user.role });
   }
 }

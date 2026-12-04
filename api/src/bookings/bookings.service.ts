@@ -1,5 +1,11 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { BookingStatus } from '@prisma/client';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { BookingStatus, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
 
@@ -43,6 +49,20 @@ export class BookingsService {
       include: { space: true, user: { select: { id: true, name: true, email: true } } },
       orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
     });
+  }
+
+  async cancel(id: string, user: { id: string; role: Role }) {
+    const booking = await this.prisma.booking.findUnique({ where: { id } });
+    if (!booking) throw new NotFoundException('Booking not found');
+    if (booking.userId !== user.id && user.role !== Role.LIBRARIAN) {
+      throw new ForbiddenException('You can only cancel your own booking');
+    }
+    const result = await this.prisma.booking.updateMany({
+      where: { id, status: BookingStatus.CONFIRMED },
+      data: { status: BookingStatus.CANCELLED },
+    });
+    if (result.count === 0) throw new ConflictException('Booking is already cancelled');
+    return this.prisma.booking.findUnique({ where: { id }, include: { space: true } });
   }
 
   listSpaces() {
