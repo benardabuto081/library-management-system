@@ -120,3 +120,4 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 .footer { border-top: 1px solid var(--line); padding: 1.25rem; text-align: center; color: var(--ink-soft); font-size: .88rem; background: var(--surface); } .footer p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.auth-card h1 { font-size: 1.75rem; }
