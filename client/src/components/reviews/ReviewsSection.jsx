@@ -122,7 +122,7 @@ export default function ReviewsSection({ bookId }) {
       <>
         <div className="review-summary">
           {data.reviewCount === 0 ? (
-            <span className="muted">No reviews yet. Be the first to share what you thought.</span>
+            <span className="muted">{isLibrarian ? 'No reviews yet.' : 'No reviews yet. Be the first to share what you thought.'}</span>
           ) : (
             <>
               <Stars value={data.averageRating} />
