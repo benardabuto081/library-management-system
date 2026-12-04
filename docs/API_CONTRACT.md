@@ -30,7 +30,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | **Existing** | `POST` | `/borrow-requests` | `PATRON` | Body: `{ bookId, dueDate? }` -> `201` (`400` if `availableCopies < 1`) |
 | **Existing** | `GET` | `/borrow-requests` | `LIBRARIAN` | `200` all requests with `user` & `book` |
-| **Planned** | `GET` | `/borrow-requests/me` | `PATRON` | `200` authenticated patron's borrow history & fines |
+| **Implemented** | `GET` | `/borrow-requests/me` | `PATRON` | Query: `page?` (default 1), `limit?` (default 10, max 50), `status?` (`PENDING`, `APPROVED`, `RETURNED`, `REJECTED`) -> `200` `{ data: [{ id, userId, bookId, status, dueDate, returnDate, fineAmount, createdAt, updatedAt, book }], meta: { total, page, limit, totalPages }, totalFines }` (`400` bad query, `401`, `403` LIBRARIAN). `totalFines` sums all the patron's requests and ignores the `status` filter. |
 | **Existing** | `PATCH` | `/borrow-requests/:id` | `LIBRARIAN` | Body: `{ status: APPROVED|RETURNED|REJECTED, ratePerDay? }` -> `200` |
 
 ## 4. Study Spaces & Bookings (Owner: Faith)
