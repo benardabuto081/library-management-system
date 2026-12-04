@@ -3,6 +3,7 @@ import { BorrowStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto';
 import { UpdateBorrowRequestDto } from './dto/update-borrow-request.dto';
+import { ListMyBorrowRequestsQueryDto } from './dto/list-my-borrow-requests-query.dto';
 import { calculateFine } from './fine-calculator';
 
 @Injectable()
@@ -25,6 +26,25 @@ export class BorrowRequestsService {
       include: { user: { select: { id: true, name: true, email: true } }, book: true },
       orderBy: { createdAt: 'desc' },
     });
+  }
+
+  async findMine(userId: string, query: ListMyBorrowRequestsQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const where = query.status ? { userId, status: query.status } : { userId };
+    const [data, total, fines] = await Promise.all([
+      this.prisma.borrowRequest.findMany({
+        where,
+        include: { book: true },
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.borrowRequest.count({ where }),
+      this.prisma.borrowRequest.aggregate({ where: { userId }, _sum: { fineAmount: true } }),
+    ]);
+    const totalFines = Math.round((fines._sum.fineAmount ?? 0) * 100) / 100;
+    return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit) }, totalFines };
   }
 
   async updateStatus(id: string, dto: UpdateBorrowRequestDto) {
