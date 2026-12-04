@@ -41,7 +41,7 @@
 | **Existing** | `POST` | `/bookings` | `PATRON` | Body: `{ spaceId, date ("YYYY-MM-DD"), startTime, endTime }` -> `201` (`409` on overlap) |
 | **Existing** | `GET` | `/bookings` | `LIBRARIAN` | `200` all bookings with `space` & `user` |
 | **Planned** | `GET` | `/bookings/me` | `PATRON` | `200` authenticated patron's bookings |
-| **Planned** | `PATCH` | `/bookings/:id/cancel` | Owner / Admin | `200` sets `status: CANCELLED` (`403` if not owner/librarian) |
+| **Implemented** | `PATCH` | `/bookings/:id/cancel` | `PATRON` (owner) or `LIBRARIAN` | Param: `id` (UUID) -> `200` the booking with `space`, `status: CANCELLED` (`400` bad id, `401`, `403` not the owner, `404` missing, `409` already cancelled). A cancelled slot becomes bookable again. |
 
 ## 5. Advanced Feature: Reviews & Ratings (Owner: Faith — Existing `Review` Model)
 
@@ -60,7 +60,6 @@
 | **Planned** | `POST` | `/reading-list` | Authenticated | Body: `{ bookId }` -> `201` (`409` if already saved) |
 | **Planned** | `DELETE` | `/reading-list/:bookId` | Authenticated | `200` removes book from user's list |
 | **Planned** | `GET` | `/admin/stats` | `LIBRARIAN` | `200` `{ totalBooks, availableCopies, pendingBorrows, activeBookings, totalFines }` |
-| **Planned** | `PATCH` | `/bookings/:id/cancel` | Owner / Admin | `200` sets `status: CANCELLED` (`403` if not owner/librarian) |
 
 ## 5. Advanced Feature: Reviews & Ratings (Owner: Faith — Existing `Review` Model)
 
