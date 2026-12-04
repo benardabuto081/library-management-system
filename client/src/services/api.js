@@ -60,7 +60,7 @@ async function request(path, { method = 'GET', body, query, auth = true, signal 
   if (!res.ok) {
     const raw = data && data.message;
     const message = Array.isArray(raw) ? raw.join('. ') : raw || res.statusText || 'Request failed';
-    if (res.status === 401 && token && unauthorizedHandler) unauthorizedHandler();
+    if (res.status === 401 && auth && unauthorizedHandler) unauthorizedHandler();
     throw new ApiError(message, res.status, data);
   }
   return data;
