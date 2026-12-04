@@ -47,10 +47,19 @@
 
 | Status | Method | Path | Auth / Role | Request / Response |
 | :--- | :--- | :--- | :--- | :--- |
-| **Planned** | `GET` | `/books/:bookId/reviews` | Public | `200` `{ averageRating, reviewCount, reviews: Review[] }` |
-| **Planned** | `POST` | `/books/:bookId/reviews` | `PATRON` | Body: `{ rating: 1..5, comment? }` -> `201` (`409` duplicate user+book) |
-| **Planned** | `PATCH` | `/reviews/:id` | Owner | Body: `{ rating?, comment? }` -> `200` (`403` if not author) |
-| **Planned** | `DELETE` | `/reviews/:id` | Owner / Admin | `200` (`403` if not author or `LIBRARIAN`) |
+| **Implemented** | `GET` | `/books/:bookId/reviews` | Public | Query: `page?` (default 1), `limit?` (default 10, max 50) -> `200` `{ averageRating, reviewCount, reviews: [{ id, rating, comment, bookId, userId, createdAt, updatedAt, user: { id, name } }], meta: { total, page, limit, totalPages } }` (`400` bad id or query, `404` book missing) |
+| **Implemented** | `POST` | `/books/:bookId/reviews` | `PATRON` | Body: `{ rating: integer 1..5, comment?: string up to 2000 chars }` -> `201` review (`400` invalid, `401` no or stale token, `403` LIBRARIAN, `404` book missing, `409` already reviewed) |
+| **Implemented** | `GET` | `/reviews/:id` | Public | Param: `id` (UUID) -> `200` review with `user: { id, name }` (`400` bad id, `404` missing) |
+| **Implemented** | `PATCH` | `/reviews/:id` | `PATRON` (author only) | Body: `{ rating?, comment? }` -> `200` review (`400` invalid or empty body, `401`, `403` not the author, `404` missing) |
+| **Implemented** | `DELETE` | `/reviews/:id` | Author (`PATRON`) or `LIBRARIAN` | `200` `{ id, deleted: true }` (`400` bad id, `401`, `403` another patron's review, `404` missing) |
+
+**Notes for Section 5 (frontend):**
+- These routes go live only after `ReviewsModule` is registered in `app.module.ts`.
+- The user id is never sent in a request body. It comes from the JWT (`req.user.id`).
+- A `LIBRARIAN` gets `403` when posting or editing a review, but can delete any review.
+- A patron can review each book once. A second attempt returns `409`.
+- `averageRating` is rounded to one decimal and is `0` when a book has no reviews.
+- Reviewers appear only as `{ id, name }`. Email is never returned.
 
 ## 6. Persistent Reading List & Admin Stats (Owner: Faith)
 
@@ -61,8 +70,3 @@
 | **Planned** | `DELETE` | `/reading-list/:bookId` | Authenticated | `200` removes book from user's list |
 | **Planned** | `GET` | `/admin/stats` | `LIBRARIAN` | `200` `{ totalBooks, availableCopies, pendingBorrows, activeBookings, totalFines }` |
 | **Planned** | `PATCH` | `/bookings/:id/cancel` | Owner / Admin | `200` sets `status: CANCELLED` (`403` if not owner/librarian) |
-
-## 5. Advanced Feature: Reviews & Ratings (Owner: Faith — Existing `Review` Model)
-
-| Status | Method | Path | Auth / Role | Request / Response |
-| :--- | :--- | :--- | :--- | :--- |
