@@ -1,7 +1,7 @@
 # System Architecture — Library Management System
 
 - **Frontend (`client/`):** React 19, Vite, React Router 7. Communicates with `api/` over REST (`VITE_API_URL`) with `Authorization: Bearer <token>`.
-- **Backend (`api/`):** NestJS 12 modular API with global `ValidationPipe`, `ThrottlerGuard`, `JwtAuthGuard`, and `RolesGuard` (`PATRON` vs `LIBRARIAN`).
+- **Backend (`api/`):** NestJS 12 modular API with global `ValidationPipe` and `ThrottlerGuard`, with controller-level `JwtAuthGuard` and `RolesGuard` (`PATRON` vs `LIBRARIAN`).
 - **Database (`api/prisma/`):** Prisma 7 + Neon PostgreSQL (`User`, `Genre`, `Book`, `Review`, `BorrowRequest`, `Space`, `Booking`).
 
 ## Strict File Ownership Boundaries
