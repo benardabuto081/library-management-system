@@ -40,7 +40,7 @@
 | **Existing** | `GET` | `/bookings/spaces` | Authenticated | `200` `Space[]` |
 | **Existing** | `POST` | `/bookings` | `PATRON` | Body: `{ spaceId, date ("YYYY-MM-DD"), startTime, endTime }` -> `201` (`409` on overlap) |
 | **Existing** | `GET` | `/bookings` | `LIBRARIAN` | `200` all bookings with `space` & `user` |
-| **Planned** | `GET` | `/bookings/me` | `PATRON` | `200` authenticated patron's bookings |
+| **Implemented** | `GET` | `/bookings/me` | `PATRON` | Query: `page?` (default 1), `limit?` (default 10, max 50), `status?` (`CONFIRMED`, `CANCELLED`) -> `200` `{ data: [{ id, userId, spaceId, date, startTime, endTime, status, createdAt, updatedAt, space }], meta: { total, page, limit, totalPages } }`, ordered by date then startTime (`400` bad query, `401`, `403` LIBRARIAN) |
 | **Planned** | `PATCH` | `/bookings/:id/cancel` | Owner / Admin | `200` sets `status: CANCELLED` (`403` if not owner/librarian) |
 
 ## 5. Advanced Feature: Reviews & Ratings (Owner: Faith — Existing `Review` Model)

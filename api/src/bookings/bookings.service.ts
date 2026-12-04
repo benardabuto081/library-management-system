@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { BookingStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { ListMyBookingsQueryDto } from './dto/list-my-bookings-query.dto';
 
 @Injectable()
 export class BookingsService {
@@ -36,6 +37,23 @@ export class BookingsService {
       },
       include: { space: true, user: { select: { id: true, name: true, email: true } } },
     });
+  }
+
+  async findMine(userId: string, query: ListMyBookingsQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const where = query.status ? { userId, status: query.status } : { userId };
+    const [data, total] = await Promise.all([
+      this.prisma.booking.findMany({
+        where,
+        include: { space: true },
+        orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.booking.count({ where }),
+    ]);
+    return { data, meta: { total, page, limit, totalPages: Math.ceil(total / limit) } };
   }
 
   findAll() {
