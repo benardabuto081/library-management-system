@@ -4,6 +4,7 @@ import BookCover from '../../components/books/BookCover.jsx';
 import Alert from '../../components/common/Alert.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../../components/common/StateViews.jsx';
 import Stars from '../../components/common/Stars.jsx';
+import ReviewsSection from '../../components/reviews/ReviewsSection.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { useAuth } from '../../hooks/useAuth.js';
 import { useReadingList } from '../../hooks/useReadingList.js';
@@ -32,7 +33,8 @@ function BookView({ book }) {
   }
 
   return (
-    <article className="detail">
+    <>
+      <article className="detail">
       <BookCover title={book.title} author={book.author} size="lg" />
       <div className="detail-body">
         <Link to="/" className="back-link">&larr; Back to catalog</Link>
@@ -91,6 +93,8 @@ function BookView({ book }) {
         {isLibrarian && <p className="muted">Librarian accounts process borrow requests from the admin dashboard.</p>}
       </div>
     </article>
+      <ReviewsSection bookId={book.id} />
+    </>
   );
 }
 

@@ -24,6 +24,15 @@ export function AuthProvider({ children }) {
     return () => setUnauthorizedHandler(null);
   }, [logout]);
 
+  // Keep every open tab in step when the token changes in another tab.
+  useEffect(() => {
+    function onStorage(e) {
+      if (e.key === 'token' || e.key === null) setUser(loadSession());
+    }
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   const startSession = useCallback((token) => {
     const decoded = decodeToken(token);
     if (!decoded) throw new Error('Received an invalid session token.');
