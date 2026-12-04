@@ -37,6 +37,7 @@ export default function Navbar() {
             Reading list <span className="count">{items.length}</span>
           </NavLink>
           {isAuthenticated && <NavLink to="/book-space" className={linkClass} onClick={close}>Book a space</NavLink>}
+          {isAuthenticated && !isLibrarian && <NavLink to="/dashboard" className={linkClass} onClick={close}>Dashboard</NavLink>}
           {isLibrarian && <NavLink to="/admin" className={linkClass} onClick={close}>Admin</NavLink>}
           <span className="nav-spacer" />
           {isAuthenticated ? (
