@@ -55,21 +55,52 @@ export class BorrowRequestsService {
   async updateStatus(id: string, dto: UpdateBorrowRequestDto) {
     const existing = await this.prisma.borrowRequest.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Borrow request not found');
-    const returnDate = dto.status === BorrowStatus.RETURNED ? new Date() : existing.returnDate;
+
+    const allowed: Record<BorrowStatus, BorrowStatus[]> = {
+      [BorrowStatus.PENDING]: [BorrowStatus.APPROVED, BorrowStatus.REJECTED],
+      [BorrowStatus.APPROVED]: [BorrowStatus.RETURNED],
+      [BorrowStatus.RETURNED]: [],
+      [BorrowStatus.REJECTED]: [],
+    };
+    if (!allowed[existing.status].includes(dto.status)) {
+      throw new ConflictException(`Cannot change a ${existing.status} request to ${dto.status}`);
+    }
+
+    const returnDate = dto.status === BorrowStatus.RETURNED ? new Date() : null;
     const fineAmount =
       dto.status === BorrowStatus.RETURNED && existing.dueDate && returnDate
         ? calculateFine(existing.dueDate, returnDate, dto.ratePerDay ?? 1.5)
         : existing.fineAmount;
-    if (dto.status === BorrowStatus.APPROVED && existing.status !== BorrowStatus.APPROVED) {
-      await this.prisma.book.update({ where: { id: existing.bookId }, data: { availableCopies: { decrement: 1 } } });
-    }
-    if (dto.status === BorrowStatus.RETURNED && existing.status === BorrowStatus.APPROVED) {
-      await this.prisma.book.update({ where: { id: existing.bookId }, data: { availableCopies: { increment: 1 } } });
-    }
-    return this.prisma.borrowRequest.update({
-      where: { id },
-      data: { status: dto.status, returnDate, fineAmount },
-      include: { user: { select: { id: true, name: true, email: true } }, book: true },
+
+    return this.prisma.$transaction(async (tx) => {
+      // Only one concurrent caller can move the request out of its current status.
+      const changed = await tx.borrowRequest.updateMany({
+        where: { id, status: existing.status },
+        data: {
+          status: dto.status,
+          fineAmount,
+          ...(returnDate ? { returnDate } : {}),
+        },
+      });
+      if (changed.count === 0) {
+        throw new ConflictException('This request was changed by someone else. Reload and try again.');
+      }
+
+      if (dto.status === BorrowStatus.APPROVED) {
+        const stock = await tx.book.updateMany({
+          where: { id: existing.bookId, availableCopies: { gt: 0 } },
+          data: { availableCopies: { decrement: 1 } },
+        });
+        if (stock.count === 0) throw new ConflictException('No copies available to approve this request');
+      }
+      if (dto.status === BorrowStatus.RETURNED) {
+        await tx.book.update({ where: { id: existing.bookId }, data: { availableCopies: { increment: 1 } } });
+      }
+
+      return tx.borrowRequest.findUnique({
+        where: { id },
+        include: { user: { select: { id: true, name: true, email: true } }, book: true },
+      });
     });
   }
 }
