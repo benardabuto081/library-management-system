@@ -31,7 +31,7 @@
 | **Existing** | `POST` | `/borrow-requests` | `PATRON` | Body: `{ bookId, dueDate? }` -> `201` (`400` if `availableCopies < 1`, `409` if the patron already has a `PENDING` or `APPROVED` request for the same book) |
 | **Existing** | `GET` | `/borrow-requests` | `LIBRARIAN` | `200` all requests with `user` & `book` |
 | **Implemented** | `GET` | `/borrow-requests/me` | `PATRON` | Query: `page?` (default 1), `limit?` (default 10, max 50), `status?` (`PENDING`, `APPROVED`, `RETURNED`, `REJECTED`) -> `200` `{ data: [{ id, userId, bookId, status, dueDate, returnDate, fineAmount, createdAt, updatedAt, book }], meta: { total, page, limit, totalPages }, totalFines }` (`400` bad query, `401`, `403` LIBRARIAN). `totalFines` sums all the patron's requests and ignores the `status` filter. |
-| **Existing** | `PATCH` | `/borrow-requests/:id` | `LIBRARIAN` | Body: `{ status: APPROVED|RETURNED|REJECTED, ratePerDay? }` -> `200` |
+| **Implemented** | `PATCH` | `/borrow-requests/:id` | `LIBRARIAN` | Param: `id` (UUID). Body: `{ status: APPROVED|RETURNED|REJECTED, ratePerDay? }` -> `200` the request with `user` and `book`. Allowed transitions only: `PENDING->APPROVED` (stock -1), `PENDING->REJECTED`, `APPROVED->RETURNED` (stock +1, `returnDate` set once, fine calculated). Anything else returns `409`, as does approving when no copies are left or when another librarian changed the request first. (`400` bad id or body, `401`, `403` PATRON, `404` missing) |
 
 ## 4. Study Spaces & Bookings (Owner: Faith)
 
