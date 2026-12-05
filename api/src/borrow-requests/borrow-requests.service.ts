@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto';
 import { UpdateBorrowRequestDto } from './dto/update-borrow-request.dto';
 import { ListMyBorrowRequestsQueryDto } from './dto/list-my-borrow-requests-query.dto';
+import { checkDueDate, DEFAULT_LOAN_DAYS, parseDueDate } from './due-date';
 import { calculateFine } from './fine-calculator';
 
 @Injectable()
@@ -13,13 +14,17 @@ export class BorrowRequestsService {
   async create(userId: string, dto: CreateBorrowRequestDto) {
     const book = await this.prisma.book.findUnique({ where: { id: dto.bookId } });
     if (!book) throw new NotFoundException('Book not found');
+    if (dto.dueDate !== undefined) {
+      const dueError = checkDueDate(dto.dueDate);
+      if (dueError) throw new BadRequestException(dueError);
+    }
     if (book.availableCopies < 1) throw new BadRequestException('No copies available');
     const active = await this.prisma.borrowRequest.findFirst({
       where: { userId, bookId: dto.bookId, status: { in: [BorrowStatus.PENDING, BorrowStatus.APPROVED] } },
       select: { id: true },
     });
     if (active) throw new ConflictException('You already have an active request for this book');
-    const dueDate = dto.dueDate ? new Date(dto.dueDate) : new Date(Date.now() + 14 * 86400000);
+    const dueDate = dto.dueDate ? (parseDueDate(dto.dueDate) as Date) : new Date(Date.now() + DEFAULT_LOAN_DAYS * 86400000);
     return this.prisma.borrowRequest.create({
       data: { userId, bookId: dto.bookId, dueDate },
       include: { book: true },
