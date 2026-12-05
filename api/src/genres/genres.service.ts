@@ -17,5 +17,18 @@ export class GenresService {
     return g;
   }
   async update(id: string, dto: UpdateGenreDto) { await this.findOne(id); return this.prisma.genre.update({ where: { id }, data: dto }); }
-  async remove(id: string) { await this.findOne(id); return this.prisma.genre.delete({ where: { id } }); }
+  async remove(id: string) {
+    const genre = await this.findOne(id);
+    if (genre.books.length > 0) {
+      throw new ConflictException('Cannot delete a genre that still has books');
+    }
+    try {
+      return await this.prisma.genre.delete({ where: { id } });
+    } catch (error) {
+      const code = typeof error === 'object' && error !== null ? (error as { code?: unknown }).code : undefined;
+      if (code === 'P2003') throw new ConflictException('Cannot delete a genre that still has books');
+      if (code === 'P2025') throw new NotFoundException('Genre not found');
+      throw error;
+    }
+  }
 }

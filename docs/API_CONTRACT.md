@@ -22,13 +22,13 @@
 | **Existing** | `PATCH` | `/books/:id` | `LIBRARIAN` | Body: partial book DTO -> `200` |
 | **Existing** | `DELETE` | `/books/:id` | `LIBRARIAN` | Param: `id` -> `200` |
 | **Existing** | `GET` | `/genres` | Public | `200` `Genre[]` |
-| **Implemented** | `POST/PATCH/DELETE` | `/genres` | `LIBRARIAN` | Now guarded with `JwtAuthGuard, RolesGuard` (`401` no token, `403` PATRON). `GET /genres` and `GET /genres/:id` stay public. |
+| **Implemented** | `POST/PATCH/DELETE` | `/genres` | `LIBRARIAN` | Now guarded with `JwtAuthGuard, RolesGuard` (`401` no token, `403` PATRON). `GET /genres` and `GET /genres/:id` stay public. `DELETE /genres/:id` returns `409` if the genre still has books. |
 
 ## 3. Borrow Requests (Owner: Faith)
 
 | Status | Method | Path | Auth / Role | Request / Response |
 | :--- | :--- | :--- | :--- | :--- |
-| **Existing** | `POST` | `/borrow-requests` | `PATRON` | Body: `{ bookId, dueDate? }` -> `201` (`400` if `availableCopies < 1`) |
+| **Existing** | `POST` | `/borrow-requests` | `PATRON` | Body: `{ bookId, dueDate? }` -> `201` (`400` if `availableCopies < 1`, `409` if the patron already has a `PENDING` or `APPROVED` request for the same book) |
 | **Existing** | `GET` | `/borrow-requests` | `LIBRARIAN` | `200` all requests with `user` & `book` |
 | **Implemented** | `GET` | `/borrow-requests/me` | `PATRON` | Query: `page?` (default 1), `limit?` (default 10, max 50), `status?` (`PENDING`, `APPROVED`, `RETURNED`, `REJECTED`) -> `200` `{ data: [{ id, userId, bookId, status, dueDate, returnDate, fineAmount, createdAt, updatedAt, book }], meta: { total, page, limit, totalPages }, totalFines }` (`400` bad query, `401`, `403` LIBRARIAN). `totalFines` sums all the patron's requests and ignores the `status` filter. |
 | **Existing** | `PATCH` | `/borrow-requests/:id` | `LIBRARIAN` | Body: `{ status: APPROVED|RETURNED|REJECTED, ratePerDay? }` -> `200` |
@@ -38,6 +38,9 @@
 | Status | Method | Path | Auth / Role | Request / Response |
 | :--- | :--- | :--- | :--- | :--- |
 | **Existing** | `GET` | `/bookings/spaces` | Authenticated | `200` `Space[]` |
+| **Implemented** | `POST` | `/bookings/spaces` | `LIBRARIAN` | Body: `{ name: string (1-100 chars, trimmed), capacity?: integer 1..500 }` -> `201` space (`400` invalid, `401`, `403` PATRON, `409` name already exists) |
+| **Implemented** | `PATCH` | `/bookings/spaces/:id` | `LIBRARIAN` | Body: `{ name?, capacity? }` (at least one) -> `200` space (`400` invalid, empty body or bad id, `401`, `403`, `404` missing, `409` name already exists) |
+| **Implemented** | `DELETE` | `/bookings/spaces/:id` | `LIBRARIAN` | Param: `id` (UUID) -> `200` `{ id, deleted: true }` (`400` bad id, `401`, `403`, `404` missing, `409` the space still has `CONFIRMED` bookings; cancel them first) |
 | **Existing** | `POST` | `/bookings` | `PATRON` | Body: `{ spaceId, date ("YYYY-MM-DD"), startTime, endTime }` -> `201` (`409` on overlap) |
 | **Existing** | `GET` | `/bookings` | `LIBRARIAN` | `200` all bookings with `space` & `user` |
 | **Implemented** | `GET` | `/bookings/me` | `PATRON` | Query: `page?` (default 1), `limit?` (default 10, max 50), `status?` (`CONFIRMED`, `CANCELLED`) -> `200` `{ data: [{ id, userId, spaceId, date, startTime, endTime, status, createdAt, updatedAt, space }], meta: { total, page, limit, totalPages } }`, ordered by date then startTime (`400` bad query, `401`, `403` LIBRARIAN) |
