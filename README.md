@@ -5,8 +5,10 @@
 ## Architecture & Team
 - **Stack:** React 19 + Vite (`client/`), NestJS 11 + Prisma (`api/`), Neon PostgreSQL, JWT RBAC (`PATRON`, `LIBRARIAN`)
 - **Bernard Abuto:** Lead / Architecture, Auth & JWT RBAC, Core Catalog & Borrow/Booking Engines, Migrations & Seeding, CI/CD & Deployment
-- **Faith:** Reviews & Ratings, Persistent Reading List, Patron History & Cancellation, Route Guards & Workflow Hardening (15 suites / 200 unit tests)
+- **Faith:** Reviews & Ratings, Persistent Reading List, Patron History & Cancellation, Route Guards & Workflow Hardening (16 suites / 238 unit tests)
 - **Koketso:** Frontend Architecture, Public Catalog, Patron Dashboard, Reading List Sync, Reviews UI, Librarian Admin Portal & Mobile Responsive UI
+- **Live Frontend (Vercel):** https://library-management-system-pi-murex.vercel.app
+- **Live Backend API (Render):** https://library-hub-api-ugbt.onrender.com
 - **Docs:** [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) · [`DEPLOYMENT.md`](DEPLOYMENT.md)
 
 ## Backend (`api/`)
