@@ -8,7 +8,18 @@ import {
 import { BookingStatus, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
+import { CreateSpaceDto } from './dto/create-space.dto';
 import { ListMyBookingsQueryDto } from './dto/list-my-bookings-query.dto';
+import { UpdateSpaceDto } from './dto/update-space.dto';
+
+// Reads the Prisma error code (P2002, P2025...) without importing error classes.
+function prismaCode(error: unknown): string | undefined {
+  if (typeof error === 'object' && error !== null && 'code' in error) {
+    const code = (error as { code: unknown }).code;
+    return typeof code === 'string' ? code : undefined;
+  }
+  return undefined;
+}
 
 @Injectable()
 export class BookingsService {
@@ -85,5 +96,49 @@ export class BookingsService {
 
   listSpaces() {
     return this.prisma.space.findMany({ orderBy: { name: 'asc' } });
+  }
+
+  async createSpace(dto: CreateSpaceDto) {
+    try {
+      return await this.prisma.space.create({ data: { name: dto.name, capacity: dto.capacity } });
+    } catch (error) {
+      if (prismaCode(error) === 'P2002') throw new ConflictException('A space with this name already exists');
+      throw error;
+    }
+  }
+
+  async updateSpace(id: string, dto: UpdateSpaceDto) {
+    if (dto.name === undefined && dto.capacity === undefined) {
+      throw new BadRequestException('Provide a name or a capacity to update');
+    }
+    try {
+      return await this.prisma.space.update({
+        where: { id },
+        data: { name: dto.name, capacity: dto.capacity },
+      });
+    } catch (error) {
+      const code = prismaCode(error);
+      if (code === 'P2025') throw new NotFoundException('Study space not found');
+      if (code === 'P2002') throw new ConflictException('A space with this name already exists');
+      throw error;
+    }
+  }
+
+  async deleteSpace(id: string) {
+    const space = await this.prisma.space.findUnique({ where: { id }, select: { id: true } });
+    if (!space) throw new NotFoundException('Study space not found');
+    const confirmed = await this.prisma.booking.count({
+      where: { spaceId: id, status: BookingStatus.CONFIRMED },
+    });
+    if (confirmed > 0) {
+      throw new ConflictException('Cannot delete a space that has confirmed bookings. Cancel them first.');
+    }
+    try {
+      await this.prisma.space.delete({ where: { id } });
+    } catch (error) {
+      if (prismaCode(error) === 'P2025') throw new NotFoundException('Study space not found');
+      throw error;
+    }
+    return { id, deleted: true };
   }
 }
