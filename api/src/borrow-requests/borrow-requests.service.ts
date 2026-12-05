@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { BorrowStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBorrowRequestDto } from './dto/create-borrow-request.dto';
@@ -14,6 +14,11 @@ export class BorrowRequestsService {
     const book = await this.prisma.book.findUnique({ where: { id: dto.bookId } });
     if (!book) throw new NotFoundException('Book not found');
     if (book.availableCopies < 1) throw new BadRequestException('No copies available');
+    const active = await this.prisma.borrowRequest.findFirst({
+      where: { userId, bookId: dto.bookId, status: { in: [BorrowStatus.PENDING, BorrowStatus.APPROVED] } },
+      select: { id: true },
+    });
+    if (active) throw new ConflictException('You already have an active request for this book');
     const dueDate = dto.dueDate ? new Date(dto.dueDate) : new Date(Date.now() + 14 * 86400000);
     return this.prisma.borrowRequest.create({
       data: { userId, bookId: dto.bookId, dueDate },
