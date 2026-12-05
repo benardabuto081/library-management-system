@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query, Request, UseGuards } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
@@ -32,7 +32,7 @@ export class BorrowRequestsController {
 
   @Patch(':id')
   @Roles(Role.LIBRARIAN)
-  updateStatus(@Param('id') id: string, @Body() dto: UpdateBorrowRequestDto) {
+  updateStatus(@Param('id', ParseUUIDPipe) id: string, @Body() dto: UpdateBorrowRequestDto) {
     return this.service.updateStatus(id, dto);
   }
 }
