@@ -77,7 +77,14 @@
 | **Implemented** | `GET` | `/reading-list/:bookId` | Authenticated | Param: `bookId` (UUID) -> `200` `{ bookId, saved: true|false }` (`400` bad id, `401`) |
 | **Implemented** | `POST` | `/reading-list` | Authenticated | Body: `{ bookId: UUID }` -> `201` item with `book` and `genre` (`400` invalid, `401`, `404` book missing, `409` already saved) |
 | **Implemented** | `DELETE` | `/reading-list/:bookId` | Authenticated | `200` `{ bookId, removed: true }` (`400` bad id, `401`, `404` not on your list) |
-| **Planned** | `GET` | `/admin/stats` | `LIBRARIAN` | `200` `{ totalBooks, availableCopies, pendingBorrows, activeBookings, totalFines }` |
+| **Implemented** | `GET` | `/admin/stats` | `LIBRARIAN` | `200` `{ totalBooks, availableCopies, pendingBorrows, activeBookings, totalFines }`. `pendingBorrows` counts `PENDING` borrow requests, `activeBookings` counts `CONFIRMED` bookings dated today or later (library date), `totalFines` is rounded to 2 decimals. (`401`, `403` PATRON) |
+| **Implemented** | `GET` | `/admin/users` | `LIBRARIAN` | Query: `page?` (default 1), `limit?` (default 10, max 50), `role?` (`PATRON`, `LIBRARIAN`), `search?` (name or email, max 100 chars) -> `200` `{ data: [{ id, name, email, role, createdAt }], meta: { total, page, limit, totalPages } }`. The password is never returned. (`400` bad query, `401`, `403`) |
+| **Implemented** | `PATCH` | `/admin/users/:id/role` | `LIBRARIAN` | Param: `id` (UUID). Body: `{ role: PATRON|LIBRARIAN }` -> `200` `{ id, name, email, role, createdAt }`. (`400` bad id or role, `401`, `403` not a librarian, or changing your own role; `404` user missing). The new role applies when the user's token expires (1 day). |
+
+**Notes for the admin routes (frontend):**
+- These routes go live only after `AdminModule` is registered in `app.module.ts`.
+- Review moderation uses `DELETE /reviews/:id`, which already allows a `LIBRARIAN` to remove any review.
+- A user whose role changes keeps the old role until their token expires, so ask them to log in again.
 <<<<<<< HEAD
 | **Planned** | `PATCH` | `/bookings/:id/cancel` | Owner / Admin | `200` sets `status: CANCELLED` (`403` if not owner/librarian) |
 =======
