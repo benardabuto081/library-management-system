@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { BookingStatus, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { checkSlot } from './booking-time';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { CreateSpaceDto } from './dto/create-space.dto';
 import { ListMyBookingsQueryDto } from './dto/list-my-bookings-query.dto';
@@ -26,34 +27,47 @@ export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(userId: string, dto: CreateBookingDto) {
-    if (dto.startTime >= dto.endTime) {
-      throw new BadRequestException('endTime must be after startTime');
-    }
+    const slotError = checkSlot(dto.date, dto.startTime, dto.endTime);
+    if (slotError) throw new BadRequestException(slotError);
     const space = await this.prisma.space.findUnique({ where: { id: dto.spaceId } });
     if (!space) throw new NotFoundException('Study space not found');
-    const bookingDate = new Date(dto.date);
-    const conflict = await this.prisma.booking.findFirst({
-      where: {
-        spaceId: dto.spaceId,
-        date: bookingDate,
-        status: BookingStatus.CONFIRMED,
-        startTime: { lt: dto.endTime },
-        endTime: { gt: dto.startTime },
-      },
-    });
-    if (conflict) {
-      throw new ConflictException('This space is already booked for the requested time slot');
+    const bookingDate = new Date(`${dto.date}T00:00:00Z`);
+    try {
+      return await this.prisma.$transaction(
+        async (tx) => {
+          const conflict = await tx.booking.findFirst({
+            where: {
+              spaceId: dto.spaceId,
+              date: bookingDate,
+              status: BookingStatus.CONFIRMED,
+              startTime: { lt: dto.endTime },
+              endTime: { gt: dto.startTime },
+            },
+            select: { id: true },
+          });
+          if (conflict) {
+            throw new ConflictException('This space is already booked for the requested time slot');
+          }
+          return tx.booking.create({
+            data: {
+              userId,
+              spaceId: dto.spaceId,
+              date: bookingDate,
+              startTime: dto.startTime,
+              endTime: dto.endTime,
+            },
+            include: { space: true, user: { select: { id: true, name: true, email: true } } },
+          });
+        },
+        { isolationLevel: 'Serializable' },
+      );
+    } catch (error) {
+      // Two simultaneous bookings for the same slot: the database aborts one of them.
+      if (prismaCode(error) === 'P2034') {
+        throw new ConflictException('This space is already booked for the requested time slot');
+      }
+      throw error;
     }
-    return this.prisma.booking.create({
-      data: {
-        userId,
-        spaceId: dto.spaceId,
-        date: bookingDate,
-        startTime: dto.startTime,
-        endTime: dto.endTime,
-      },
-      include: { space: true, user: { select: { id: true, name: true, email: true } } },
-    });
   }
 
   async findMine(userId: string, query: ListMyBookingsQueryDto) {
