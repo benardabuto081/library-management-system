@@ -1,17 +1,19 @@
 import { Link } from 'react-router-dom';
 import BookCover from '../../components/books/BookCover.jsx';
 import { EmptyState } from '../../components/common/StateViews.jsx';
+import { useAuth } from '../../hooks/useAuth.js';
 import { useReadingList } from '../../hooks/useReadingList.js';
 
 export default function ReadingListPage() {
   const { items, dispatch } = useReadingList();
+  const { isAuthenticated } = useAuth();
 
   return (
     <section>
       <div className="page-header">
         <div>
           <h1>Reading list</h1>
-          <p className="muted">Saved on this device. Syncing to your account arrives with the reading-list API.</p>
+          <p className="muted">{isAuthenticated ? 'Saved to your account.' : 'Saved on this device. Log in to keep it with your account.'}</p>
         </div>
         {items.length > 0 && (
           <button type="button" className="btn btn-ghost" onClick={() => dispatch({ type: 'CLEAR_LIST' })}>Clear all</button>

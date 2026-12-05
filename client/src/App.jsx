@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthProvider.jsx';
 import { ReadingListProvider } from './context/ReadingListContext.jsx';
 import AdminBooksPage from './pages/admin/AdminBooksPage.jsx';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage.jsx';
+import PatronDashboardPage from './pages/patron/PatronDashboardPage.jsx';
 import ReadingListPage from './pages/patron/ReadingListPage.jsx';
 import SpaceBookingPage from './pages/patron/SpaceBookingPage.jsx';
 import BookDetailPage from './pages/public/BookDetailPage.jsx';
@@ -26,6 +27,7 @@ export default function App() {
             <Route path="login" element={<LoginPage />} />
             <Route path="register" element={<RegisterPage />} />
             <Route path="book-space" element={<ProtectedRoute><SpaceBookingPage /></ProtectedRoute>} />
+            <Route path="dashboard" element={<ProtectedRoute roles={[ROLES.PATRON]}><PatronDashboardPage /></ProtectedRoute>} />
             <Route path="admin" element={<ProtectedRoute roles={[ROLES.LIBRARIAN]}><AdminDashboardPage /></ProtectedRoute>} />
             <Route path="admin/books" element={<ProtectedRoute roles={[ROLES.LIBRARIAN]}><AdminBooksPage /></ProtectedRoute>} />
             <Route path="*" element={<NotFoundPage />} />
